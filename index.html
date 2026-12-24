@@ -1,0 +1,1932 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dental Sterilization Portal</title>
+    <!-- Inter & Cairo fonts for crisp English and Arabic medical readability -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Cairo', 'sans-serif'],
+                        arabic: ['Cairo', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        medical: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F8FAFC;
+            color: #0F172A;
+            font-family: 'Inter', 'Cairo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        input, textarea, select {
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+            user-select: text;
+        }
+        html[lang="ar"] body {
+            font-family: 'Cairo', 'Inter', sans-serif;
+        }
+        .num-en {
+            font-family: 'Inter', sans-serif !important;
+            font-variant-numeric: tabular-nums;
+            direction: ltr;
+            unicode-bidi: isolate;
+        }
+        .ltr-token {
+            font-family: 'Inter', sans-serif !important;
+            direction: ltr;
+            unicode-bidi: isolate;
+        }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        .fade-in {
+            animation: fadeIn 0.22s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-28 sm:pb-24">
+
+    <!-- Sticky Top Navigation Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
+            <!-- Brand & Title -->
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-sm shadow-teal-600/20 shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 sm:w-6 sm:h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                </div>
+                <div class="leading-tight min-w-0">
+                    <h1 data-i18n="appTitle" class="font-bold text-slate-900 text-sm sm:text-base tracking-tight truncate">Dental Sterilization Portal</h1>
+                    <p data-i18n="appSubtitle" class="text-xs text-slate-500 hidden sm:block truncate">University Clinic Instrument Tracking</p>
+                </div>
+            </div>
+
+            <!-- Controls: Language Toggle, View Toggle (Admin Only), Logout -->
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- Cloud Sync Status Pill -->
+                <span id="cloudSyncBadge" title="Firebase Cloud Sync Status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-600 whitespace-nowrap">
+                    <span id="cloudSyncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span id="cloudSyncText">Local</span>
+                </span>
+
+                <!-- Language Switcher (AR / EN) -->
+                <button id="btnLangToggle" onclick="toggleLanguage()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200/80 text-slate-700 text-xs sm:text-sm font-bold transition flex items-center gap-1.5 ltr-token" title="Switch Language">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+                    </svg>
+                    <span id="langLabel">AR</span>
+                </button>
+
+                <!-- Change Password Button -->
+                <button id="btnChangePassword" onclick="openChangePasswordModal()" class="hidden px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200/70 text-teal-700 text-xs sm:text-sm font-semibold transition items-center gap-1.5 whitespace-nowrap">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                    <span data-i18n="btnChangePassword" class="hidden sm:inline">Change Password</span>
+                </button>
+
+                <!-- Logout Button -->
+                <button id="btnLogout" onclick="handleLogout()" class="hidden px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200/70 text-red-600 text-xs sm:text-sm font-semibold transition items-center gap-1.5 whitespace-nowrap">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                    <span data-i18n="btnLogout" class="hidden sm:inline">Logout</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- LOGIN SCREEN OVERLAY                       -->
+    <!-- ========================================== -->
+    <div id="loginScreen" class="fixed inset-0 z-40 bg-slate-50 flex items-center justify-center p-4">
+        <div class="relative w-full max-w-md bg-white rounded-3xl border border-slate-200/80 shadow-xl p-6 sm:p-8 fade-in">
+            <!-- Language Switcher Inside Login Card -->
+            <button type="button" onclick="toggleLanguage()" class="absolute top-4 end-4 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200/80 text-slate-700 text-xs font-bold transition flex items-center gap-1.5 ltr-token" title="Switch Language">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+                </svg>
+                <span class="lang-label-text">AR</span>
+            </button>
+
+            <div class="flex flex-col items-center text-center mb-6 pt-1">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-600 mb-3" id="loginCloudSyncBadge">
+                    <span id="loginCloudSyncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span id="loginCloudSyncText">Local</span>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-teal-600 text-white flex items-center justify-center shadow-md shadow-teal-600/20 mb-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                </div>
+                <h2 data-i18n="loginTitle" class="text-xl font-extrabold text-slate-900">Sign In</h2>
+                <p data-i18n="loginSubtitle" class="text-xs text-slate-500 mt-1">Enter your Employee ID and password to access the portal.</p>
+            </div>
+
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label data-i18n="labelUsername" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Employee ID</label>
+                    <input type="text" id="loginUsername" dir="ltr" required data-i18n-placeholder="placeholderUsername" placeholder="e.g., 00044523 or admin"
+                        class="ltr-token w-full px-4 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 transition">
+                </div>
+                <div>
+                    <label data-i18n="labelPassword" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Password</label>
+                    <input type="password" id="loginPassword" dir="ltr" required placeholder="••••••••"
+                        class="ltr-token w-full px-4 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 transition">
+                </div>
+
+                <!-- Forgot Password Link -->
+                <div class="flex items-center justify-end">
+                    <button type="button" onclick="openForgotPasswordModal()" data-i18n="forgotPasswordLink" class="text-xs font-semibold text-teal-600 hover:text-teal-700 hover:underline transition">
+                        Forgot password?
+                    </button>
+                </div>
+
+                <p id="loginError" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-3.5 py-2.5 text-center"></p>
+
+                <button type="submit" data-i18n="btnSignIn" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white text-sm font-bold shadow-md shadow-teal-600/20 transition">
+                    Sign In
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main id="appMain" class="hidden flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7">
+
+        <!-- ========================================== -->
+        <!-- 1. USER VIEW (Log Instruments)             -->
+        <!-- ========================================== -->
+        <section id="viewUser" class="fade-in space-y-5">
+            <!-- User Sub-tabs: New Request / My Previous Requests -->
+            <div class="flex items-center gap-2 border-b border-slate-200 overflow-x-auto no-scrollbar">
+                <button id="userTabNew" onclick="switchUserTab('new')" data-i18n="userTabNew" class="px-4 py-2.5 text-sm font-bold text-teal-700 border-b-2 border-teal-600 transition whitespace-nowrap flex items-center gap-1.5">
+                    New Request
+                </button>
+                <button id="userTabMyRequests" onclick="switchUserTab('myRequests')" class="px-4 py-2.5 text-sm font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent transition whitespace-nowrap flex items-center gap-1.5">
+                    <span data-i18n="userTabMyRequests">My Previous Requests</span>
+                    <span id="userMyReqCount" class="num-en px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">0</span>
+                </button>
+            </div>
+
+            <!-- User Tab 1: New Request -->
+            <div id="userSectionNew" class="space-y-5">
+            <!-- Department & Session Card -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                    <div>
+                        <p id="userWelcomeBanner" class="text-xs sm:text-sm font-bold text-teal-600 mb-1"></p>
+                        <h2 data-i18n="newBatchTitle" class="text-lg sm:text-xl font-bold text-slate-900">New Instrument Batch</h2>
+                        <p data-i18n="newBatchDesc" class="text-sm text-slate-500 mt-0.5">Select your university clinic department, adjust quantities, and click Submit Request.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <div class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-50/70 border border-teal-100 text-teal-800 text-xs sm:text-sm font-medium whitespace-nowrap">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-teal-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            <span id="currentDateLabel" class="num-en"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- University Clinic Department Selector -->
+                <div class="pt-4">
+                    <label data-i18n="deptLabel" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Clinic Department</label>
+                    <div id="departmentSelector" dir="ltr" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+                    <p id="deptErrorMsg" class="hidden mt-2 text-xs font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2"></p>
+                </div>
+
+                <!-- Work Area Selector -->
+                <div id="workAreaSection" class="hidden pt-4 mt-4 border-t border-slate-100 fade-in">
+                    <label data-i18n="workAreaLabel" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Work Area</label>
+                    <div id="workAreaSelector" dir="ltr" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+                    <p id="workAreaErrorMsg" class="hidden mt-2 text-xs font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2"></p>
+                </div>
+            </div>
+
+            <!-- Reassurance Notice for Dispensing / Receiving -->
+            <div id="nonPouchingNotice" class="hidden bg-teal-50/80 border border-teal-200/80 rounded-2xl p-6 text-center space-y-2 fade-in">
+                <div class="w-12 h-12 rounded-2xl bg-teal-600 text-white flex items-center justify-center mx-auto shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                </div>
+                <h3 data-i18n="nonPouchingTitle" class="text-base sm:text-lg font-extrabold text-teal-900">Don't worry! Just submit the request</h3>
+                <p data-i18n="nonPouchingDesc" class="text-xs sm:text-sm text-teal-700">No instrument counts are required for this work area. Click "Submit Request" below to continue.</p>
+            </div>
+
+            <!-- Pouching Tools Wrapper -->
+            <div id="pouchingToolsContainer" class="hidden space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 flex-1 max-w-xl">
+                        <div class="relative flex-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                            <input type="text" id="instrumentSearchInput" dir="ltr" oninput="renderInstrumentsGrid()" data-i18n-placeholder="searchInstrumentsPlaceholder" placeholder="Search instruments or categories..."
+                                class="ltr-token w-full pl-11 pr-4 py-2.5 text-sm bg-white border border-slate-200 rounded-2xl shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 transition">
+                        </div>
+                        <button type="button" id="btnSelectedOnly" onclick="toggleSelectedOnly()"
+                            class="shrink-0 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shadow-sm transition flex items-center gap-1.5 whitespace-nowrap">
+                            <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+                            <span data-i18n="filterSelectedOnly">Selected Only</span>
+                            <span id="selectedOnlyBadge" class="num-en text-[11px] font-extrabold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded-md">0</span>
+                        </button>
+                    </div>
+                    <div class="text-xs sm:text-sm text-slate-500 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-teal-500 inline-block shrink-0"></span>
+                        <span data-i18n="selectedHint">Highlighted cards are included in your current batch</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-2 shadow-sm">
+                    <div id="categoryFilterBar" dir="ltr" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+                </div>
+
+                <div id="instrumentsGrid" dir="ltr" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5"></div>
+            </div>
+            </div>
+
+            <!-- User Tab 2: My Previous Requests -->
+            <div id="userSectionMyRequests" class="hidden space-y-4">
+                <div id="userMyRequestsList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+                <div id="userMyRequestsEmpty" class="hidden bg-white rounded-2xl border border-slate-200/80 py-12 px-4 text-center text-slate-400">
+                    <p data-i18n="userMyRequestsEmpty" class="font-medium">No previous requests found for your account.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 2. ADMIN VIEW (Dashboard & Management)     -->
+        <!-- ========================================== -->
+        <section id="viewAdmin" class="hidden fade-in space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <p id="adminWelcomeBanner" class="text-xs sm:text-sm font-bold text-teal-600 mb-1"></p>
+                    <h2 data-i18n="adminTitle" class="text-xl sm:text-2xl font-bold text-slate-900">Admin Dashboard</h2>
+                    <p data-i18n="adminDesc" class="text-sm text-slate-500 mt-0.5">Monitor incoming requests across university departments and manage the instrument catalog.</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 border-b border-slate-200 overflow-x-auto no-scrollbar">
+                <button id="adminTabRecords" onclick="switchAdminTab('records')" data-i18n="tabRequests" class="px-4 py-2.5 text-sm font-bold text-teal-700 border-b-2 border-teal-600 transition whitespace-nowrap">Requests Log</button>
+                <button id="adminTabManage" onclick="switchAdminTab('manage')" data-i18n="tabManage" class="px-4 py-2.5 text-sm font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent transition whitespace-nowrap">Manage Tools</button>
+                <button id="adminTabProductivity" onclick="switchAdminTab('productivity')" data-i18n="tabProductivity" class="px-4 py-2.5 text-sm font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent transition whitespace-nowrap">Employee Productivity</button>
+                <button id="adminTabUsers" onclick="switchAdminTab('users')" data-i18n="tabUsers" class="px-4 py-2.5 text-sm font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent transition whitespace-nowrap">Manage Users</button>
+            </div>
+
+            <!-- Tab 1: Requests Log -->
+            <div id="adminSectionRecords" class="space-y-4">
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <input type="text" id="adminSearchInput" oninput="renderAdminTable()" data-i18n-placeholder="adminSearchPlaceholder" placeholder="Search by Request ID or Name..."
+                            class="w-full pl-10 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500">
+                    </div>
+                    <select id="adminDeptFilter" onchange="renderAdminTable()" class="ltr-token px-3.5 py-2 text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500">
+                        <option value="ALL">All Departments</option>
+                    </select>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50/80 border-b border-slate-200/80 text-xs font-bold uppercase tracking-wider text-slate-500">
+                                    <th data-i18n="colReqId" class="py-3.5 px-4 text-start">Request ID</th>
+                                    <th data-i18n="colDate" class="py-3.5 px-4 text-start">Date & Time</th>
+                                    <th data-i18n="colDept" class="py-3.5 px-4 text-start">Department</th>
+                                    <th data-i18n="colStaff" class="py-3.5 px-4 text-start">Student / Staff</th>
+                                    <th data-i18n="colTotal" class="py-3.5 px-4 text-start">Total Items</th>
+                                    <th data-i18n="colActions" class="py-3.5 px-4 text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminRecordsBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                    <div id="adminEmptyState" class="hidden py-12 text-center text-slate-400">
+                        <p data-i18n="emptyRequests" class="font-medium">No matching requests found.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Manage Tools -->
+            <div id="adminSectionManage" class="hidden space-y-4">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+                        <h3 data-i18n="addToolTitle" class="font-bold text-slate-900 mb-3">Add New Instrument</h3>
+                        <form onsubmit="handleAddInstrument(event)" class="flex flex-col sm:flex-row gap-3">
+                            <input type="text" id="newInstName" dir="ltr" required data-i18n-placeholder="newToolPlaceholder" placeholder="Instrument name in English (e.g., Suture Scissors)"
+                                class="ltr-token flex-1 px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500">
+                            <select id="newInstCategory" dir="ltr" class="ltr-token px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500"></select>
+                            <button type="submit" data-i18n="addToolBtn" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-sm transition whitespace-nowrap">+ Add Tool</button>
+                        </form>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+                        <h3 data-i18n="addCategoryTitle" class="font-bold text-slate-900 mb-3">Add New Category</h3>
+                        <form onsubmit="handleAddCategory(event)" class="flex flex-col sm:flex-row gap-3">
+                            <input type="text" id="newCategoryName" dir="ltr" required data-i18n-placeholder="newCategoryPlaceholder" placeholder="Category name (e.g., Implant Kits)"
+                                class="ltr-token flex-1 px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500">
+                            <button type="submit" data-i18n="addCategoryBtn" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition whitespace-nowrap">+ Add Category</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Clinic Departments & Work Areas Management (Firestore-backed) -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+                        <h3 class="font-bold text-slate-900">Clinic Departments</h3>
+                        <form onsubmit="handleAddDepartment(event)" class="flex gap-2">
+                            <input type="text" id="newDepartmentInput" dir="ltr" required placeholder="e.g., C1, Ortho, Surgery"
+                                class="ltr-token flex-1 px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500">
+                            <button type="submit" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold transition whitespace-nowrap">+ Add</button>
+                        </form>
+                        <div id="manageDepartmentsList" dir="ltr" class="flex flex-wrap gap-2 pt-1"></div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+                        <h3 class="font-bold text-slate-900">Work Areas</h3>
+                        <form onsubmit="handleAddWorkArea(event)" class="flex gap-2">
+                            <input type="text" id="newWorkAreaInput" dir="ltr" required placeholder="e.g., Pouching, Dispensing, Receiving"
+                                class="ltr-token flex-1 px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500">
+                            <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition whitespace-nowrap">+ Add</button>
+                        </form>
+                        <div id="manageWorkAreasList" dir="ltr" class="flex flex-wrap gap-2 pt-1"></div>
+                    </div>
+                </div>
+
+                <!-- Catalog Instruments List & Bulk Import -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h3 class="font-bold text-slate-900"><span data-i18n="catalogHeading">Catalog Instruments</span> (<span id="manageInstCount" class="num-en">0</span>)</h3>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="text" id="manageSearchInput" dir="ltr" oninput="renderManageInstruments()" data-i18n-placeholder="filterCatalogPlaceholder" placeholder="Filter catalog..."
+                                class="ltr-token px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500">
+                            <button type="button" onclick="openBulkImportModal()" class="px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-700 text-xs sm:text-sm font-bold transition whitespace-nowrap">Bulk Import</button>
+                        </div>
+                    </div>
+                    <div id="manageInstrumentsList" dir="ltr" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                </div>
+            </div>
+
+            <!-- Tab 3: Employee Productivity -->
+            <div id="adminSectionProductivity" class="hidden space-y-4">
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+                        <div class="flex-1">
+                            <label data-i18n="prodSearchLabel" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Search Employee</label>
+                            <input type="text" id="prodSearchInput" oninput="renderEmployeeProductivity()" data-i18n-placeholder="prodSearchPlaceholder" placeholder="Search by employee name or ID..."
+                                class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500">
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="toggleProductivityDates()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                                <span id="prodDatesToggleLabel" data-i18n="prodOpenDatesBtn">Open Dates</span>
+                            </button>
+                            <button type="button" onclick="showAllProductivityDates()" data-i18n="prodAllDatesBtn" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">All Dates</button>
+                            <button type="button" onclick="exportProductivityExcel()" data-i18n="prodExportExcelBtn" class="px-3.5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition">Export Excel</button>
+                        </div>
+                    </div>
+                    <div id="prodDatesWrapper" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+                        <div>
+                            <label data-i18n="prodFromDate" class="block text-xs font-semibold text-slate-500 mb-1">From Date</label>
+                            <input type="date" id="prodDateFrom" onchange="renderEmployeeProductivity()" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                        </div>
+                        <div>
+                            <label data-i18n="prodToDate" class="block text-xs font-semibold text-slate-500 mb-1">To Date</label>
+                            <input type="date" id="prodDateTo" onchange="renderEmployeeProductivity()" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
+                        <span><span data-i18n="prodRequestsLabel">Requests</span>: <strong id="prodRequestsCount" class="num-en text-slate-800">0</strong></span>
+                    </div>
+                </div>
+                <div id="productivityPromptState" class="bg-white rounded-2xl border border-slate-200/80 p-10 text-center text-slate-400 text-sm font-medium" data-i18n="prodSearchPromptMsg">Search by employee name or ID to display productivity results.</div>
+                <div id="productivityEmptyState" class="hidden bg-white rounded-2xl border border-slate-200/80 p-10 text-center text-slate-400 text-sm font-medium" data-i18n="prodEmptyState">No productivity records match the selected filters.</div>
+                <div id="employeeProductivityList" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Tab 4: Manage Users -->
+            <div id="adminSectionUsers" class="hidden space-y-4">
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+                    <h3 data-i18n="addUserTitle" class="font-bold text-slate-900 mb-3">Add New Employee / User</h3>
+                    <form onsubmit="handleAddUser(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                        <input type="text" id="newUserEmpId" dir="ltr" required data-i18n-placeholder="empIdPlaceholder" placeholder="Employee ID"
+                            class="ltr-token px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                        <input type="text" id="newUserName" required data-i18n-placeholder="fullNamePlaceholder" placeholder="Full Name"
+                            class="px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                        <input type="text" id="newUserPassword" dir="ltr" required data-i18n-placeholder="passwordPlaceholder" placeholder="Password"
+                            class="ltr-token px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                        <select id="newUserRole" class="px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                            <option value="user">User</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                        <button type="submit" data-i18n="addUserBtn" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-sm transition">+ Add User</button>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+                    <h3 class="font-bold text-slate-900 mb-4"><span data-i18n="usersListHeading">Registered Users</span> (<span id="manageUsersCount" class="num-en">0</span>)</h3>
+                    <div id="manageUsersList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Sticky Bottom Summary Bar -->
+    <div id="stickySummaryBar" class="hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 sm:gap-6">
+                <div>
+                    <span data-i18n="summaryDept" class="block text-[11px] sm:text-xs text-slate-500 font-medium">Department</span>
+                    <span id="summaryDeptLabel" class="ltr-token text-base sm:text-lg font-extrabold text-teal-700">—</span>
+                </div>
+                <div class="h-8 w-px bg-slate-200"></div>
+                <div>
+                    <span data-i18n="summaryTypes" class="block text-[11px] sm:text-xs text-slate-500 font-medium">Selected Types</span>
+                    <span id="summaryTypesCount" class="num-en text-base sm:text-xl font-extrabold text-slate-900">0</span>
+                </div>
+                <div class="h-8 w-px bg-slate-200"></div>
+                <div>
+                    <span data-i18n="summaryPieces" class="block text-[11px] sm:text-xs text-slate-500 font-medium">Total Pieces</span>
+                    <span id="summaryPiecesCount" class="num-en text-base sm:text-xl font-extrabold text-teal-600">0</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" id="btnResetCounts" onclick="resetCounts()" data-i18n="btnClear" class="px-3.5 sm:px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed">Clear</button>
+                <button type="button" id="btnSubmitBatch" onclick="submitBatch()" data-i18n="btnSubmit" class="px-4 sm:px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white text-xs sm:text-sm font-bold shadow-md shadow-teal-600/20 transition disabled:opacity-40 disabled:cursor-not-allowed">Submit Request</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="detailsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-100 overflow-hidden fade-in">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between gap-2">
+                <div>
+                    <h3 id="modalBatchTitle" class="font-bold text-slate-900 text-lg">Request Details</h3>
+                    <p id="modalBatchMeta" class="text-xs text-slate-500 mt-0.5 num-en"></p>
+                </div>
+                <button onclick="closeModal('detailsModal')" class="w-8 h-8 rounded-full bg-white border border-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition shrink-0">✕</button>
+            </div>
+            <div id="modalBatchItems" dir="ltr" class="p-6 max-h-[60vh] overflow-y-auto space-y-2.5"></div>
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
+                <div>
+                    <span data-i18n="modalTotalLabel" class="text-sm font-medium text-slate-600">Total Pieces</span>
+                    <span id="modalBatchTotal" class="num-en text-xl font-extrabold text-teal-700 ms-2">0</span>
+                </div>
+                <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+                    <span data-i18n="btnPrint">Print</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirmDeleteBatchModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl border border-slate-100 p-6 text-center fade-in">
+            <h3 data-i18n="deleteBatchModalTitle" class="font-extrabold text-slate-900 text-lg">Confirm Request Deletion</h3>
+            <p data-i18n="deleteBatchModalDesc" class="text-sm text-slate-500 mt-1.5">Are you sure you want to delete this request?</p>
+            <p id="deleteBatchIdLabel" class="num-en mt-3 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/70 text-sm font-bold text-slate-800"></p>
+            <div class="mt-5 grid grid-cols-2 gap-3">
+                <button type="button" onclick="cancelDeleteBatch()" data-i18n="confirmRejectBtn" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">Cancel</button>
+                <button type="button" onclick="confirmDeleteBatch()" data-i18n="deleteConfirmBtn" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold shadow-sm transition">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="forgotPasswordModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl border border-slate-100 p-6 fade-in">
+            <div class="flex items-center justify-between mb-3">
+                <h3 data-i18n="forgotModalTitle" class="font-bold text-slate-900 text-lg">Reset Password</h3>
+                <button type="button" onclick="closeModal('forgotPasswordModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">✕</button>
+            </div>
+            <p data-i18n="forgotModalDesc" class="text-xs text-slate-500 mb-4 leading-relaxed">Enter your Employee ID to recover your password or send a reset request to the system administrator.</p>
+            <form onsubmit="handleForgotPassword(event)" class="space-y-3">
+                <input type="text" id="forgotUsername" dir="ltr" required data-i18n-placeholder="placeholderUsername" placeholder="e.g., 00044523 or admin" class="ltr-token w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                <button type="submit" data-i18n="forgotSubmitBtn" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold transition">Recover Password</button>
+            </form>
+            <p id="forgotResultMsg" class="hidden mt-3"></p>
+        </div>
+    </div>
+
+    <div id="confirmSubmitModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl border border-slate-100 p-6 sm:p-7 text-center fade-in">
+            <h3 data-i18n="confirmModalTitle" class="font-extrabold text-slate-900 text-xl">Confirm Request</h3>
+            <p data-i18n="confirmModalDesc" class="text-sm text-slate-500 mt-1.5 leading-relaxed">Please confirm the selected department and total instruments before submitting.</p>
+            <div class="mt-4 bg-slate-50 rounded-2xl border border-slate-200/70 p-3.5 space-y-2 text-sm">
+                <div class="flex items-center justify-between"><span data-i18n="colDept" class="text-slate-500 font-medium">Department</span><span id="confirmReqDept" class="ltr-token font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md">C1</span></div>
+                <div class="flex items-center justify-between"><span data-i18n="workAreaLabel" class="text-slate-500 font-medium">Work Area</span><span id="confirmReqWorkArea" class="ltr-token font-bold text-slate-800 bg-slate-200/70 px-2 py-0.5 rounded-md">—</span></div>
+                <div class="flex items-center justify-between"><span data-i18n="modalTotalLabel" class="text-slate-500 font-medium">Total Pieces</span><span id="confirmReqTotal" class="num-en font-extrabold text-teal-700">0 pcs</span></div>
+            </div>
+            <div class="mt-5 grid grid-cols-2 gap-3">
+                <button type="button" onclick="cancelSubmitBatch()" data-i18n="confirmRejectBtn" class="w-full py-3 rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-700 text-sm font-bold border border-slate-200/80 transition">Cancel</button>
+                <button type="button" onclick="confirmSubmitBatch()" data-i18n="confirmApproveBtn" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white text-sm font-bold shadow-md shadow-teal-600/20 transition">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="submitSuccessModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl border border-slate-100 p-6 sm:p-7 text-center fade-in">
+            <h3 data-i18n="successModalTitle" class="font-extrabold text-slate-900 text-xl">Request Received!</h3>
+            <p data-i18n="successModalDesc" class="text-sm text-slate-500 mt-1.5 leading-relaxed">Your sterilization request has been successfully received.</p>
+            <div class="mt-4 bg-slate-50 rounded-2xl border border-slate-200/70 p-3.5 space-y-2 text-sm">
+                <div class="flex items-center justify-between"><span data-i18n="colDept" class="text-slate-500 font-medium">Department</span><span id="successReqDept" class="ltr-token font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md">C1</span></div>
+                <div class="flex items-center justify-between"><span data-i18n="workAreaLabel" class="text-slate-500 font-medium">Work Area</span><span id="successReqWorkArea" class="ltr-token font-bold text-slate-800 bg-slate-200/70 px-2 py-0.5 rounded-md">—</span></div>
+                <div class="flex items-center justify-between"><span data-i18n="modalTotalLabel" class="text-slate-500 font-medium">Total Pieces</span><span id="successReqTotal" class="num-en font-extrabold text-teal-700">0 pcs</span></div>
+            </div>
+            <button type="button" onclick="closeModal('submitSuccessModal')" data-i18n="successModalOk" class="mt-5 w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white text-sm font-bold shadow-md shadow-teal-600/20 transition">Done</button>
+        </div>
+    </div>
+
+    <div id="editInstrumentModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-100 p-6 fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 data-i18n="editToolTitle" class="font-bold text-slate-900 text-lg">Edit Instrument</h3>
+                <button type="button" onclick="closeModal('editInstrumentModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">✕</button>
+            </div>
+            <form onsubmit="handleSaveInstrumentEdit(event)" class="space-y-4">
+                <input type="hidden" id="editInstId">
+                <div>
+                    <label data-i18n="editToolNameLabel" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Instrument Name</label>
+                    <input type="text" id="editInstName" dir="ltr" required class="ltr-token w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+                <div>
+                    <label data-i18n="editToolCategoryLabel" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Category</label>
+                    <select id="editInstCategory" dir="ltr" class="ltr-token w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                    <button type="button" onclick="closeModal('editInstrumentModal')" data-i18n="confirmRejectBtn" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">Cancel</button>
+                    <button type="submit" data-i18n="saveChangesBtn" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-sm transition">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="bulkImportModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-100 p-6 fade-in">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-slate-900 text-lg">Bulk Import Instruments</h3>
+                <button type="button" onclick="closeModal('bulkImportModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">✕</button>
+            </div>
+            <p class="text-xs text-slate-500 mb-3 leading-relaxed">
+                Paste one instrument per line. Optional category per line using <span class="ltr-token font-bold text-slate-700">|</span> (e.g. <span class="ltr-token font-bold text-slate-700">Curette | Periodontics</span>).
+            </p>
+            <form onsubmit="handleBulkImportInstruments(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Default Category</label>
+                    <select id="bulkImportDefaultCategory" dir="ltr" class="ltr-token w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Instruments List</label>
+                    <textarea id="bulkImportTextarea" dir="ltr" rows="8" required placeholder="Probe&#10;Scaler&#10;Extraction Forceps | Surgical Forceps"
+                        class="ltr-token w-full px-4 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500"></textarea>
+                </div>
+                <div class="flex items-center justify-between text-xs text-slate-500">
+                    <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                        <input type="checkbox" id="bulkSkipDuplicates" checked class="rounded text-teal-600 focus:ring-teal-500">
+                        <span>Skip duplicate names</span>
+                    </label>
+                    <span id="bulkImportPreviewCount" class="num-en font-bold text-teal-700">0 lines</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                    <button type="button" onclick="closeModal('bulkImportModal')" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">Cancel</button>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-sm transition">Import & Sync</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="confirmDeleteInstModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl border border-slate-100 p-6 text-center fade-in">
+            <h3 data-i18n="deleteToolModalTitle" class="font-extrabold text-slate-900 text-lg">Confirm Deletion</h3>
+            <p data-i18n="deleteToolModalDesc" class="text-sm text-slate-500 mt-1.5">Are you sure you want to delete this instrument?</p>
+            <p id="deleteInstNameLabel" class="ltr-token mt-3 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/70 text-sm font-bold text-slate-800"></p>
+            <div class="mt-5 grid grid-cols-2 gap-3">
+                <button type="button" onclick="cancelDeleteInstrument()" data-i18n="confirmRejectBtn" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">Cancel</button>
+                <button type="button" onclick="confirmDeleteInstrument()" data-i18n="deleteConfirmBtn" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold shadow-sm transition">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirmAddModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl border border-slate-100 p-6 text-center fade-in">
+            <h3 id="confirmAddTitle" class="font-extrabold text-slate-900 text-lg">Confirm Addition</h3>
+            <p id="confirmAddDesc" class="text-sm text-slate-500 mt-1.5">Please confirm the details below before adding.</p>
+            <div id="confirmAddDetails" dir="ltr" class="mt-3 px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200/70 text-sm space-y-1.5 text-left"></div>
+            <div class="mt-5 grid grid-cols-2 gap-3">
+                <button type="button" onclick="cancelAddAction()" data-i18n="confirmRejectBtn" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">Cancel</button>
+                <button type="button" onclick="confirmAddAction()" data-i18n="confirmApproveBtn" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-sm transition">Approve</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="userAddedSuccessModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl border border-slate-100 p-6 sm:p-7 text-center fade-in">
+            <h3 data-i18n="userAddedModalTitle" class="font-extrabold text-slate-900 text-xl">Added Successfully!</h3>
+            <p data-i18n="userAddedModalDesc" class="text-sm text-slate-500 mt-1.5 leading-relaxed">The new employee account has been created successfully.</p>
+            <div class="mt-4 bg-slate-50 rounded-2xl border border-slate-200/70 p-3.5 space-y-2 text-sm">
+                <div class="flex items-center justify-between gap-2"><span data-i18n="fullNamePlaceholder" class="text-slate-500 font-medium">Full Name</span><span id="addedUserNameLabel" class="font-bold text-slate-900">—</span></div>
+                <div class="flex items-center justify-between gap-2"><span data-i18n="empIdPlaceholder" class="text-slate-500 font-medium">Employee ID</span><span id="addedUserIdLabel" class="ltr-token font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md">—</span></div>
+                <div class="flex items-center justify-between gap-2"><span data-i18n="roleLabel" class="text-slate-500 font-medium">Role</span><span id="addedUserRoleLabel" class="ltr-token font-bold text-slate-700 uppercase">—</span></div>
+            </div>
+            <button type="button" onclick="closeModal('userAddedSuccessModal')" data-i18n="successModalOk" class="mt-5 w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white text-sm font-bold shadow-md shadow-teal-600/20 transition">Done</button>
+        </div>
+    </div>
+
+    <div id="changePasswordModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl border border-slate-100 p-6 fade-in">
+            <div class="flex items-center justify-between mb-3">
+                <h3 data-i18n="changePasswordTitle" class="font-bold text-slate-900 text-lg">Change Password</h3>
+                <button type="button" onclick="closeModal('changePasswordModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">✕</button>
+            </div>
+            <form onsubmit="handleChangePassword(event)" class="space-y-3.5">
+                <div>
+                    <label data-i18n="currentPasswordLabel" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Current Password</label>
+                    <input type="password" id="currentPasswordInput" dir="ltr" required placeholder="••••••••" class="ltr-token w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+                <div>
+                    <label data-i18n="newPasswordLabel" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">New Password</label>
+                    <input type="password" id="newPasswordInput" dir="ltr" required placeholder="••••••••" class="ltr-token w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+                <p id="changePasswordError" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-3.5 py-2.5 text-center"></p>
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                    <button type="button" onclick="closeModal('changePasswordModal')" data-i18n="confirmRejectBtn" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">Cancel</button>
+                    <button type="submit" data-i18n="saveChangesBtn" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-sm transition">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="editUserModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-100 p-6 fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 data-i18n="editUserTitle" class="font-bold text-slate-900 text-lg">Edit User</h3>
+                <button type="button" onclick="closeModal('editUserModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">✕</button>
+            </div>
+            <form onsubmit="handleSaveUserEdit(event)" class="space-y-3.5">
+                <input type="hidden" id="editUserEmpId">
+                <div>
+                    <label data-i18n="empIdPlaceholder" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Employee ID</label>
+                    <input type="text" id="editUserEmpIdDisplay" dir="ltr" disabled class="ltr-token w-full px-4 py-2.5 text-sm bg-slate-100 text-slate-500 border border-slate-200 rounded-xl cursor-not-allowed">
+                </div>
+                <div>
+                    <label data-i18n="fullNamePlaceholder" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Full Name</label>
+                    <input type="text" id="editUserName" required class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+                <div>
+                    <label data-i18n="passwordPlaceholder" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Password</label>
+                    <input type="text" id="editUserPassword" dir="ltr" required class="ltr-token w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+                <div>
+                    <label data-i18n="roleLabel" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Role</label>
+                    <select id="editUserRole" class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                        <option value="user">User</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                    <button type="button" onclick="closeModal('editUserModal')" data-i18n="confirmRejectBtn" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">Cancel</button>
+                    <button type="submit" data-i18n="saveChangesBtn" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-sm transition">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="confirmDeleteUserModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl border border-slate-100 p-6 text-center fade-in">
+            <h3 data-i18n="deleteUserModalTitle" class="font-extrabold text-slate-900 text-lg">Confirm User Deletion</h3>
+            <p data-i18n="deleteUserModalDesc" class="text-sm text-slate-500 mt-1.5">Are you sure you want to delete this user?</p>
+            <p id="deleteUserLabel" class="mt-3 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/70 text-sm font-bold text-slate-800"></p>
+            <div class="mt-5 grid grid-cols-2 gap-3">
+                <button type="button" onclick="cancelDeleteUser()" data-i18n="confirmRejectBtn" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">Cancel</button>
+                <button type="button" onclick="confirmDeleteUser()" data-i18n="deleteConfirmBtn" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold shadow-sm transition">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-900 text-white text-sm font-semibold shadow-xl flex items-center gap-2.5 fade-in whitespace-nowrap">
+        <span class="w-5 h-5 rounded-full bg-teal-500 text-white flex items-center justify-center text-xs shrink-0">✓</span>
+        <span id="toastMessage">Saved successfully</span>
+    </div>
+
+    <script>
+        // Rely strictly on Firestore database; zero hardcoded defaults
+        let DEPARTMENTS = [];
+        let WORK_AREAS = [];
+        const DEFAULT_CATEGORIES = [];
+
+        const I18N = {
+            en: {
+                appTitle: 'Dental Sterilization Portal', appSubtitle: 'University Clinic Instrument Tracking',
+                btnLogout: 'Logout', btnChangePassword: 'Change Password', changePasswordTitle: 'Change Password',
+                currentPasswordLabel: 'Current Password', newPasswordLabel: 'New Password',
+                currentPasswordWrong: 'Current password is incorrect.', passwordChangedSuccess: 'Password changed successfully!',
+                loginTitle: 'Sign In', loginSubtitle: 'Enter your Employee ID and password to access the portal.',
+                labelUsername: 'Employee ID', placeholderUsername: 'e.g., 00044523 or admin', labelPassword: 'Password',
+                forgotPasswordLink: 'Forgot password?', btnSignIn: 'Sign In', loginInvalid: 'Invalid Employee ID or password.',
+                forgotModalTitle: 'Reset Password', forgotModalDesc: 'Enter your Employee ID to recover your password.',
+                forgotSubmitBtn: 'Recover Password', forgotUserFound: (id, pw) => `Account ${id} found — Password: ${pw}`,
+                forgotUserNotFound: 'Employee ID not found.', newBatchTitle: 'New Instrument Batch',
+                newBatchDesc: 'Select your clinic department, adjust quantities, and click Submit Request.',
+                userTabNew: 'New Request', userTabMyRequests: 'My Previous Requests',
+                userMyRequestsEmpty: 'No previous requests found for your account.', filterSelectedOnly: 'Selected Only',
+                deptLabel: 'Clinic Department', workAreaLabel: 'Work Area',
+                workAreaRequiredMsg: 'Please select a work area before submitting.',
+                nonPouchingTitle: "Don't worry! Just submit the request",
+                nonPouchingDesc: 'No instrument counts are required for this work area.',
+                searchInstrumentsPlaceholder: 'Search instruments or categories...',
+                selectedHint: 'Highlighted cards are included in your current batch',
+                adminTitle: 'Admin Dashboard', adminDesc: 'Monitor incoming requests and manage catalog.',
+                kpiRequests: 'Total Requests', kpiPieces: 'Total Pieces', tabRequests: 'Requests Log',
+                tabManage: 'Manage Tools', tabProductivity: 'Employee Productivity', tabUsers: 'Manage Users',
+                allCategoriesOption: 'All', prodSearchLabel: 'Search Employee',
+                prodSearchPlaceholder: 'Search by employee name or ID...', prodFromDate: 'From Date', prodToDate: 'To Date',
+                prodAllDatesBtn: 'All Dates', prodOpenDatesBtn: 'Open Dates', prodCloseDatesBtn: 'Close Dates',
+                prodActiveStaff: 'Employees', prodRequestsLabel: 'Requests', prodShowFullRequests: 'Show full requests',
+                prodSearchPromptMsg: 'Search by employee name or ID to display productivity results.',
+                prodFullRequestsHeading: 'Full Requests', prodExportExcelBtn: 'Export Excel',
+                toastExcelExported: 'Excel file downloaded', toastNoDataExport: 'No productivity data to export',
+                prodEmptyState: 'No productivity records match the selected filters.',
+                addUserTitle: 'Add New Employee / User', empIdPlaceholder: 'Employee ID', fullNamePlaceholder: 'Full Name',
+                passwordPlaceholder: 'Password', roleLabel: 'Role', userAddedModalTitle: 'Added Successfully!',
+                userAddedModalDesc: 'The new employee account has been created successfully.', addUserBtn: '+ Add User',
+                usersListHeading: 'Registered Users', btnPrint: 'Print',
+                toastUserAdded: (id) => `Added user ${id}`, toastUserUpdated: (id) => `Updated user ${id}`,
+                toastUserRemoved: 'User removed', editUserTitle: 'Edit User', deleteUserModalTitle: 'Confirm User Deletion',
+                deleteUserModalDesc: 'Are you sure you want to delete this user?', toastUserExists: 'Employee ID already exists',
+                deleteBatchModalTitle: 'Confirm Request Deletion', deleteBatchModalDesc: 'Are you sure you want to delete this request?',
+                toastBatchRemoved: 'Request removed',
+                adminSearchPlaceholder: 'Search by Request ID or Name...', allDepartments: 'All Departments',
+                colReqId: 'Request ID', colDate: 'Date & Time', colDept: 'Department', colStaff: 'Student / Staff',
+                colTotal: 'Total Items', colActions: 'Actions', emptyRequests: 'No matching requests found.',
+                addToolTitle: 'Add New Instrument', newToolPlaceholder: 'Instrument name in English', addToolBtn: '+ Add Tool',
+                addCategoryTitle: 'Add New Category', newCategoryPlaceholder: 'Category name', addCategoryBtn: '+ Add Category',
+                editToolTitle: 'Edit Instrument', editToolNameLabel: 'Instrument Name', editToolCategoryLabel: 'Category',
+                saveChangesBtn: 'Save Changes', deleteToolModalTitle: 'Confirm Deletion',
+                deleteToolModalDesc: 'Are you sure you want to delete this instrument?', deleteConfirmBtn: 'Delete',
+                confirmAddToolTitle: 'Confirm Add Instrument', confirmAddToolDesc: 'Add this instrument to the catalog?',
+                confirmAddCategoryTitle: 'Confirm Add Category', confirmAddCategoryDesc: 'Add this new category?',
+                labelCategory: 'Category', labelInstrument: 'Instrument', btnEdit: 'Edit',
+                catalogHeading: 'Catalog Instruments', filterCatalogPlaceholder: 'Filter catalog...',
+                summaryDept: 'Department', summaryTypes: 'Selected Types', summaryPieces: 'Total Pieces',
+                btnClear: 'Clear', btnSubmit: 'Submit Request', btnViewDetails: 'View Details', modalTotalLabel: 'Total Pieces',
+                unspecified: 'Unspecified', pcsUnit: 'pcs', noInstrumentsFound: 'No instruments found.',
+                toastToolAdded: (name) => `Added "${name}"`, toastCategoryAdded: (cat) => `Added "${cat}"`,
+                toastCategoryExists: 'Category already exists', toastToolRemoved: 'Instrument removed',
+                welcomeUser: (name) => `Welcome, ${name}`, confirmModalTitle: 'Confirm Request',
+                confirmModalDesc: 'Please confirm before submitting.', confirmRejectBtn: 'Cancel', confirmApproveBtn: 'Confirm',
+                successModalTitle: 'Request Received!', successModalDesc: 'Your request has been received.',
+                successModalOk: 'Done', deptRequiredMsg: 'Please select a clinic department first.'
+            },
+            ar: {
+                appTitle: 'بوابة تعقيم الأسنان', appSubtitle: 'نظام تتبع أدوات عيادات الجامعة',
+                btnLogout: 'تسجيل الخروج', btnChangePassword: 'تغيير كلمة المرور', changePasswordTitle: 'تغيير كلمة المرور',
+                currentPasswordLabel: 'كلمة المرور الحالية', newPasswordLabel: 'كلمة المرور الجديدة',
+                currentPasswordWrong: 'كلمة المرور الحالية غير صحيحة.', passwordChangedSuccess: 'تم التغيير بنجاح!',
+                loginTitle: 'تسجيل الدخول', loginSubtitle: 'أدخل رقم الموظف وكلمة المرور للدخول.',
+                labelUsername: 'رقم الموظف', placeholderUsername: 'مثال: 00044523 أو admin', labelPassword: 'كلمة المرور',
+                forgotPasswordLink: 'نسيت كلمة المرور؟', btnSignIn: 'دخول', loginInvalid: 'بيانات الدخول غير صحيحة.',
+                forgotModalTitle: 'استعادة كلمة المرور', forgotModalDesc: 'أدخل رقم الموظف لاستعادة كلمة المرور.',
+                forgotSubmitBtn: 'استعادة كلمة المرور', forgotUserFound: (id, pw) => `الحساب ${id} — كلمة المرور: ${pw}`,
+                forgotUserNotFound: 'رقم الموظف غير موجود.', newBatchTitle: 'تسجيل دفعة أدوات جديدة',
+                newBatchDesc: 'اختر القسم، حدد الأعداد، ثم اضغط إرسال الطلب.',
+                userTabNew: 'طلب جديد', userTabMyRequests: 'طلباتي السابقة',
+                userMyRequestsEmpty: 'لا توجد طلبات سابقة.', filterSelectedOnly: 'المختارة فقط',
+                deptLabel: 'القسم العيادي', workAreaLabel: 'منطقة العمل',
+                workAreaRequiredMsg: 'يرجى اختيار منطقة العمل أولاً.',
+                nonPouchingTitle: 'لا تقلق! فقط أرسل الطلب',
+                nonPouchingDesc: 'لا حاجة لإدخال أعداد الأدوات في منطقة العمل هذه.',
+                searchInstrumentsPlaceholder: 'ابحث عن أداة أو قسم...',
+                selectedHint: 'البطاقات المميزة مضافة في طلبك الحالي',
+                adminTitle: 'لوحة تحكم الأدمن', adminDesc: 'متابعة الطلبات وإدارة القائمة.',
+                kpiRequests: 'إجمالي الطلبات', kpiPieces: 'إجمالي القطع', tabRequests: 'سجل الطلبات',
+                tabManage: 'إدارة الأدوات', tabProductivity: 'إنتاجية الموظف', tabUsers: 'إدارة المستخدمين',
+                allCategoriesOption: 'الكل', prodSearchLabel: 'بحث عن موظف',
+                prodSearchPlaceholder: 'ابحث باسم الموظف أو رقمه...', prodFromDate: 'من تاريخ', prodToDate: 'إلى تاريخ',
+                prodAllDatesBtn: 'كل التواريخ', prodOpenDatesBtn: 'فتح التواريخ', prodCloseDatesBtn: 'إغلاق التواريخ',
+                prodActiveStaff: 'الموظفون', prodRequestsLabel: 'الطلبات', prodShowFullRequests: 'عرض الطلبات كاملة',
+                prodSearchPromptMsg: 'ابحث باسم الموظف أو رقمه لإظهار النتائج.',
+                prodFullRequestsHeading: 'الطلبات كاملة', prodExportExcelBtn: 'تصدير إكسل',
+                toastExcelExported: 'تم تحميل ملف الإكسل', toastNoDataExport: 'لا توجد بيانات للتصدير',
+                prodEmptyState: 'لا توجد بيانات مطابقة.',
+                addUserTitle: 'إضافة موظف / مستخدم', empIdPlaceholder: 'رقم الموظف', fullNamePlaceholder: 'الاسم الكامل',
+                passwordPlaceholder: 'كلمة المرور', roleLabel: 'الصلاحية', userAddedModalTitle: 'تمت الإضافة!',
+                userAddedModalDesc: 'تم إنشاء الحساب بنجاح.', addUserBtn: '+ إضافة مستخدم',
+                usersListHeading: 'المستخدمون المسجلون', btnPrint: 'طباعة',
+                toastUserAdded: (id) => `تمت إضافة ${id}`, toastUserUpdated: (id) => `تم تعديل ${id}`,
+                toastUserRemoved: 'تم حذف المستخدم', editUserTitle: 'تعديل المستخدم', deleteUserModalTitle: 'تأكيد الحذف',
+                deleteUserModalDesc: 'هل أنت متأكد من حذف هذا المستخدم؟', toastUserExists: 'رقم الموظف مسجل مسبقاً',
+                deleteBatchModalTitle: 'تأكيد حذف الطلب', deleteBatchModalDesc: 'هل أنت متأكد من حذف هذا الطلب؟',
+                toastBatchRemoved: 'تم حذف الطلب',
+                adminSearchPlaceholder: 'ابحث برقم الطلب أو الاسم...', allDepartments: 'كل الأقسام',
+                colReqId: 'رقم الطلب', colDate: 'التاريخ والوقت', colDept: 'القسم', colStaff: 'الموظف',
+                colTotal: 'إجمالي القطع', colActions: 'الإجراءات', emptyRequests: 'لا توجد طلبات.',
+                addToolTitle: 'إضافة أداة جديدة', newToolPlaceholder: 'اسم الأداة بالإنجليزية', addToolBtn: '+ إضافة أداة',
+                addCategoryTitle: 'إضافة قسم جديد', newCategoryPlaceholder: 'اسم القسم', addCategoryBtn: '+ إضافة قسم',
+                editToolTitle: 'تعديل الأداة', editToolNameLabel: 'اسم الأداة', editToolCategoryLabel: 'القسم',
+                saveChangesBtn: 'حفظ التعديل', deleteToolModalTitle: 'تأكيد الحذف',
+                deleteToolModalDesc: 'هل أنت متأكد من حذف هذه الأداة؟', deleteConfirmBtn: 'حذف',
+                confirmAddToolTitle: 'تأكيد إضافة أداة', confirmAddToolDesc: 'إضافة هذه الأداة للقائمة؟',
+                confirmAddCategoryTitle: 'تأكيد إضافة قسم', confirmAddCategoryDesc: 'إضافة هذا القسم؟',
+                labelCategory: 'القسم', labelInstrument: 'الأداة', btnEdit: 'تعديل',
+                catalogHeading: 'قائمة الأدوات', filterCatalogPlaceholder: 'تصفية القائمة...',
+                summaryDept: 'القسم', summaryTypes: 'الأصناف', summaryPieces: 'إجمالي القطع',
+                btnClear: 'مسح', btnSubmit: 'إرسال الطلب', btnViewDetails: 'التفاصيل', modalTotalLabel: 'إجمالي القطع',
+                unspecified: 'غير محدد', pcsUnit: 'قطعة', noInstrumentsFound: 'لا توجد أدوات.',
+                toastToolAdded: (name) => `تمت إضافة "${name}"`, toastCategoryAdded: (cat) => `تمت إضافة "${cat}"`,
+                toastCategoryExists: 'القسم موجود مسبقاً', toastToolRemoved: 'تم حذف الأداة',
+                welcomeUser: (name) => `مرحباً، ${name}`, confirmModalTitle: 'تأكيد الطلب',
+                confirmModalDesc: 'يرجى التأكيد قبل الإرسال.', confirmRejectBtn: 'إلغاء', confirmApproveBtn: 'تأكيد',
+                successModalTitle: 'تم استلام الطلب!', successModalDesc: 'تم استلام طلبك بنجاح.',
+                successModalOk: 'تم', deptRequiredMsg: 'يرجى اختيار القسم أولاً.'
+            }
+        };
+
+        const STORAGE_KEYS = {
+            instruments: 'dsp_uni_instruments_v3', categories: 'dsp_uni_categories_v3',
+            batches: 'dsp_uni_batches_v3', users: 'dsp_uni_users_v3',
+            lang: 'dsp_uni_lang_v3', session: 'dsp_uni_session_v3', resetFlag: 'dsp_uni_clean_start_v3'
+        };
+
+        let USERS_DB = JSON.parse(localStorage.getItem(STORAGE_KEYS.users)) || [];
+        let currentLang = localStorage.getItem(STORAGE_KEYS.lang) || 'en';
+        let currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.session)) || null;
+        let CATEGORIES = JSON.parse(localStorage.getItem(STORAGE_KEYS.categories)) || [];
+        let instruments = JSON.parse(localStorage.getItem(STORAGE_KEYS.instruments)) || [];
+        let batches = JSON.parse(localStorage.getItem(STORAGE_KEYS.batches)) || [];
+        let selectedDepartment = null, selectedWorkArea = null, prodWorkAreaFilter = 'ALL', activeCategory = 'ALL', showSelectedOnly = false;
+        let counts = {}, pendingDeleteInstrumentId = null, pendingDeleteUserId = null, pendingDeleteBatchId = null, pendingAddAction = null;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            sortInstrumentsAlphabetically();
+            updateCurrentDate();
+            renderDepartmentSelector();
+            populateAdminDeptFilter();
+            populateNewInstCategorySelect();
+            applyLanguage();
+            updateSummaryBar();
+            applyAuthState();
+        });
+
+        function sortInstrumentsAlphabetically() {
+            instruments.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase(), 'en'));
+        }
+
+        function toEnglishDigits(str) {
+            return String(str).replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x0660).replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x06F0);
+        }
+
+        function updateCurrentDate() {
+            const label = document.getElementById('currentDateLabel');
+            if (!label) return;
+            const now = new Date();
+            const locale = currentLang === 'ar' ? 'ar-SA' : 'en-US';
+            label.textContent = toEnglishDigits(now.toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }));
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEYS.instruments, JSON.stringify(instruments));
+            localStorage.setItem(STORAGE_KEYS.categories, JSON.stringify(CATEGORIES));
+            localStorage.setItem(STORAGE_KEYS.batches, JSON.stringify(batches));
+            localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(USERS_DB));
+            if (typeof window.__pushPortalStateToFirestore === 'function') {
+                window.__pushPortalStateToFirestore();
+            }
+        }
+
+        function generateUniqueRequestId() {
+            let maxNum = 1000;
+            for (const b of batches) {
+                const m = /^REQ-(\d+)$/.exec(String(b.id || ''));
+                if (m) {
+                    const n = parseInt(m[1], 10);
+                    if (n > maxNum) maxNum = n;
+                }
+            }
+            return `REQ-${maxNum + 1}`;
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const empId = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const errorEl = document.getElementById('loginError');
+            const matched = USERS_DB.find(u => u.employeeId.toLowerCase() === empId.toLowerCase() && u.password === password);
+            if (!matched) {
+                errorEl.textContent = I18N[currentLang].loginInvalid;
+                errorEl.classList.remove('hidden');
+                return;
+            }
+            currentUser = { username: matched.employeeId, role: matched.role, displayName: matched.displayName, displayNameAr: matched.displayNameAr };
+            errorEl.classList.add('hidden');
+            localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(currentUser));
+            applyAuthState();
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            localStorage.removeItem(STORAGE_KEYS.session);
+            const pwInput = document.getElementById('loginPassword');
+            if (pwInput) pwInput.value = '';
+            applyAuthState();
+        }
+
+        function applyAuthState() {
+            const loginScreen = document.getElementById('loginScreen');
+            const appMain = document.getElementById('appMain');
+            const stickyBar = document.getElementById('stickySummaryBar');
+            const btnLogout = document.getElementById('btnLogout');
+            const btnChangePw = document.getElementById('btnChangePassword');
+            if (!currentUser) {
+                loginScreen.classList.remove('hidden');
+                appMain.classList.add('hidden');
+                stickyBar.classList.add('hidden');
+                btnLogout.classList.add('hidden');
+                btnChangePw.classList.add('hidden');
+                return;
+            }
+            loginScreen.classList.add('hidden');
+            appMain.classList.remove('hidden');
+            btnLogout.classList.remove('hidden'); btnLogout.classList.add('inline-flex');
+            btnChangePw.classList.remove('hidden'); btnChangePw.classList.add('inline-flex');
+            updateWelcomeBanners();
+            switchView(currentUser.role === 'admin' ? 'admin' : 'user');
+        }
+
+        function updateWelcomeBanners() {
+            if (!currentUser) return;
+            const name = currentLang === 'ar' ? (currentUser.displayNameAr || currentUser.username) : (currentUser.displayName || currentUser.username);
+            const msg = `${I18N[currentLang].welcomeUser(name)} / ${currentUser.username}`;
+            const uB = document.getElementById('userWelcomeBanner');
+            const aB = document.getElementById('adminWelcomeBanner');
+            if (uB) uB.textContent = msg;
+            if (aB) aB.textContent = msg;
+        }
+
+        function openForgotPasswordModal() {
+            document.getElementById('forgotResultMsg').classList.add('hidden');
+            document.getElementById('forgotUsername').value = document.getElementById('loginUsername').value.trim();
+            document.getElementById('forgotPasswordModal').classList.remove('hidden');
+        }
+
+        function handleForgotPassword(e) {
+            e.preventDefault();
+            const empId = document.getElementById('forgotUsername').value.trim().toLowerCase();
+            const msgEl = document.getElementById('forgotResultMsg');
+            const matched = USERS_DB.find(u => u.employeeId.toLowerCase() === empId);
+            msgEl.className = matched
+                ? 'text-xs font-semibold rounded-xl px-3.5 py-2.5 text-center bg-teal-50 text-teal-700 border border-teal-100'
+                : 'text-xs font-semibold rounded-xl px-3.5 py-2.5 text-center bg-red-50 text-red-600 border border-red-100';
+            msgEl.textContent = matched ? I18N[currentLang].forgotUserFound(matched.employeeId, matched.password) : I18N[currentLang].forgotUserNotFound;
+            msgEl.classList.remove('hidden');
+        }
+
+        function openChangePasswordModal() {
+            document.getElementById('changePasswordError').classList.add('hidden');
+            document.getElementById('currentPasswordInput').value = '';
+            document.getElementById('newPasswordInput').value = '';
+            document.getElementById('changePasswordModal').classList.remove('hidden');
+        }
+
+        function handleChangePassword(e) {
+            e.preventDefault();
+            const currentPw = document.getElementById('currentPasswordInput').value;
+            const newPw = document.getElementById('newPasswordInput').value;
+            const idx = USERS_DB.findIndex(u => u.employeeId.toLowerCase() === currentUser.username.toLowerCase());
+            if (idx === -1 || USERS_DB[idx].password !== currentPw) {
+                const errEl = document.getElementById('changePasswordError');
+                errEl.textContent = I18N[currentLang].currentPasswordWrong;
+                errEl.classList.remove('hidden');
+                return;
+            }
+            USERS_DB[idx].password = newPw;
+            saveData();
+            closeModal('changePasswordModal');
+            showToast(I18N[currentLang].passwordChangedSuccess);
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            localStorage.setItem(STORAGE_KEYS.lang, currentLang);
+            applyLanguage();
+        }
+
+        function applyLanguage() {
+            const dict = I18N[currentLang];
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            const nextLangText = currentLang === 'ar' ? 'EN' : 'AR';
+            const langLabel = document.getElementById('langLabel');
+            if (langLabel) langLabel.textContent = nextLangText;
+            document.querySelectorAll('.lang-label-text').forEach(el => { el.textContent = nextLangText; });
+            document.title = dict.appTitle;
+            updateWelcomeBanners();
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const k = el.getAttribute('data-i18n');
+                if (typeof dict[k] === 'string') el.textContent = dict[k];
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const k = el.getAttribute('data-i18n-placeholder');
+                if (typeof dict[k] === 'string') el.placeholder = dict[k];
+            });
+            updateCurrentDate();
+            populateAdminDeptFilter();
+            renderCategoryFilterBar();
+            renderInstrumentsGrid();
+            renderUserMyRequests();
+            renderAdminDashboard();
+            renderManageInstruments();
+            renderManageDepartmentsAndAreas();
+            renderManageUsers();
+            updateProdDatesToggleLabel();
+        }
+
+        function switchView(view) {
+            const viewUser = document.getElementById('viewUser'), viewAdmin = document.getElementById('viewAdmin'), stickyBar = document.getElementById('stickySummaryBar');
+            if (view === 'user') {
+                viewUser.classList.remove('hidden'); viewAdmin.classList.add('hidden');
+                switchUserTab('new'); renderUserMyRequests();
+            } else {
+                viewUser.classList.add('hidden'); viewAdmin.classList.remove('hidden');
+                stickyBar.classList.add('hidden'); renderAdminDashboard();
+            }
+        }
+
+        function switchUserTab(tab) {
+            const tabNew = document.getElementById('userTabNew'), tabMy = document.getElementById('userTabMyRequests');
+            const secNew = document.getElementById('userSectionNew'), secMy = document.getElementById('userSectionMyRequests');
+            const stickyBar = document.getElementById('stickySummaryBar');
+            const activeCls = 'px-4 py-2.5 text-sm font-bold text-teal-700 border-b-2 border-teal-600 transition whitespace-nowrap flex items-center gap-1.5';
+            const inactiveCls = 'px-4 py-2.5 text-sm font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent transition whitespace-nowrap flex items-center gap-1.5';
+            if (tab === 'myRequests') {
+                secNew.classList.add('hidden'); secMy.classList.remove('hidden');
+                tabNew.className = inactiveCls; tabMy.className = activeCls;
+                stickyBar.classList.add('hidden'); renderUserMyRequests();
+            } else {
+                secNew.classList.remove('hidden'); secMy.classList.add('hidden');
+                tabNew.className = activeCls; tabMy.className = inactiveCls;
+                stickyBar.classList.remove('hidden');
+            }
+        }
+
+        function toggleSelectedOnly() {
+            showSelectedOnly = !showSelectedOnly;
+            const btn = document.getElementById('btnSelectedOnly');
+            btn.className = showSelectedOnly
+                ? 'shrink-0 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold border border-teal-600 bg-teal-600 text-white shadow-sm transition flex items-center gap-1.5 whitespace-nowrap'
+                : 'shrink-0 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shadow-sm transition flex items-center gap-1.5 whitespace-nowrap';
+            renderInstrumentsGrid();
+        }
+
+        function renderUserMyRequests() {
+            const listEl = document.getElementById('userMyRequestsList'), emptyEl = document.getElementById('userMyRequestsEmpty'), countBadge = document.getElementById('userMyReqCount');
+            if (!listEl || !emptyEl) return;
+            const dict = I18N[currentLang];
+            const myId = currentUser ? (currentUser.username || '').toLowerCase() : '';
+            const myBatches = batches.filter(b => myId && ((b.employeeId || '').toLowerCase() === myId || (b.staffName || '').toLowerCase().includes(myId)));
+            if (countBadge) countBadge.textContent = myBatches.length;
+            if (myBatches.length === 0) { listEl.innerHTML = ''; emptyEl.classList.remove('hidden'); return; }
+            emptyEl.classList.add('hidden');
+            listEl.innerHTML = myBatches.map(req => `
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                        <div><span class="num-en font-extrabold text-slate-900 text-sm">${req.id}</span><p class="num-en text-[11px] text-slate-500 mt-0.5">${req.dateStr} ${req.timeStr || ''}</p></div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="ltr-token px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 font-bold text-xs">${req.department || 'N/A'}</span>
+                            ${req.workArea ? `<span class="ltr-token px-2.5 py-1 rounded-lg bg-slate-800 text-white font-bold text-xs">${req.workArea}</span>` : ''}
+                            <span class="num-en px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-extrabold text-xs">${req.totalPieces} ${dict.pcsUnit}</span>
+                        </div>
+                    </div>
+                    <div class="pt-1 flex justify-end">
+                        <button type="button" onclick="viewBatchDetails('${req.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-teal-600 hover:text-white text-slate-700 text-xs font-semibold transition">${dict.btnViewDetails}</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function switchAdminTab(tab) {
+            const tabs = ['records', 'manage', 'productivity', 'users'];
+            const activeCls = 'px-4 py-2.5 text-sm font-bold text-teal-700 border-b-2 border-teal-600 transition whitespace-nowrap';
+            const inactiveCls = 'px-4 py-2.5 text-sm font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent transition whitespace-nowrap';
+            tabs.forEach(t => {
+                const cap = t[0].toUpperCase() + t.slice(1);
+                document.getElementById('adminSection' + cap)?.classList.toggle('hidden', t !== tab);
+                const tabEl = document.getElementById('adminTab' + cap);
+                if (tabEl) tabEl.className = t === tab ? activeCls : inactiveCls;
+            });
+            if (tab === 'manage') {
+                renderManageInstruments();
+                renderManageDepartmentsAndAreas();
+                renderManageUsers();
+            }
+            if (tab === 'productivity') renderEmployeeProductivity();
+            if (tab === 'users') renderManageUsers();
+        }
+
+        function renderDepartmentSelector() {
+            const container = document.getElementById('departmentSelector');
+            if (!container) return;
+            if (!Array.isArray(DEPARTMENTS) || DEPARTMENTS.length === 0) {
+                container.innerHTML = `<span class="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl">No departments configured in Firestore yet. Add departments from Admin → Manage Tools.</span>`;
+                return;
+            }
+            container.innerHTML = DEPARTMENTS.map(dept => `
+                <button type="button" onclick="selectDepartment('${dept.replace(/'/g, "\\'")}')" class="ltr-token shrink-0 px-5 py-2.5 rounded-xl text-sm font-bold border transition-all ${dept === selectedDepartment ? 'bg-teal-600 text-white border-teal-600 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">${dept}</button>
+            `).join('');
+        }
+
+        function selectDepartment(dept) {
+            selectedDepartment = dept;
+            renderDepartmentSelector();
+            const deptLabel = document.getElementById('summaryDeptLabel');
+            if (deptLabel) deptLabel.textContent = dept;
+            document.getElementById('deptErrorMsg')?.classList.add('hidden');
+            document.getElementById('workAreaSection')?.classList.remove('hidden');
+            renderWorkAreaSelector();
+            updateSummaryBar();
+        }
+
+        function renderWorkAreaSelector() {
+            const container = document.getElementById('workAreaSelector');
+            if (!container) return;
+            if (!Array.isArray(WORK_AREAS) || WORK_AREAS.length === 0) {
+                container.innerHTML = `<span class="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl">No work areas configured in Firestore yet. Add work areas from Admin → Manage Tools.</span>`;
+                return;
+            }
+            container.innerHTML = WORK_AREAS.map(area => `
+                <button type="button" onclick="selectWorkArea('${area.replace(/'/g, "\\'")}')" class="ltr-token shrink-0 px-5 py-2.5 rounded-xl text-sm font-bold border transition-all ${area === selectedWorkArea ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">${area}</button>
+            `).join('');
+        }
+
+        function selectWorkArea(area) {
+            selectedWorkArea = area;
+            renderWorkAreaSelector();
+            const errEl = document.getElementById('workAreaErrorMsg');
+            if (errEl) errEl.classList.add('hidden');
+            const isNonPouching = area === 'Dispensing' || area === 'Receiving';
+            document.getElementById('nonPouchingNotice')?.classList.toggle('hidden', !isNonPouching);
+            document.getElementById('pouchingToolsContainer')?.classList.toggle('hidden', isNonPouching);
+            if (!isNonPouching) {
+                renderCategoryFilterBar();
+                renderInstrumentsGrid();
+            }
+            updateSummaryBar();
+        }
+
+        function updateProdDatesToggleLabel() {
+            const wrapper = document.getElementById('prodDatesWrapper');
+            const label = document.getElementById('prodDatesToggleLabel');
+            if (!wrapper || !label) return;
+            const isOpen = !wrapper.classList.contains('hidden');
+            label.textContent = isOpen ? I18N[currentLang].prodCloseDatesBtn : I18N[currentLang].prodOpenDatesBtn;
+        }
+
+        function renderManageDepartmentsAndAreas() {
+            const deptList = document.getElementById('manageDepartmentsList');
+            const areaList = document.getElementById('manageWorkAreasList');
+            if (deptList) {
+                deptList.innerHTML = DEPARTMENTS.length
+                    ? DEPARTMENTS.map(d => `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold">${d}<button type="button" onclick="removeDepartment('${d.replace(/'/g, "\\'")}')" class="text-teal-600 hover:text-red-600">✕</button></span>`).join('')
+                    : `<span class="text-xs text-slate-400">Empty</span>`;
+            }
+            if (areaList) {
+                areaList.innerHTML = WORK_AREAS.length
+                    ? WORK_AREAS.map(a => `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 text-xs font-bold">${a}<button type="button" onclick="removeWorkArea('${a.replace(/'/g, "\\'")}')" class="text-slate-500 hover:text-red-600">✕</button></span>`).join('')
+                    : `<span class="text-xs text-slate-400">Empty</span>`;
+            }
+        }
+
+        function handleAddDepartment(e) {
+            e.preventDefault();
+            const input = document.getElementById('newDepartmentInput');
+            const val = (input?.value || '').trim();
+            if (!val) return;
+            if (!DEPARTMENTS.some(d => d.toLowerCase() === val.toLowerCase())) {
+                DEPARTMENTS.push(val);
+                input.value = '';
+                renderDepartmentSelector();
+                populateAdminDeptFilter();
+                renderManageDepartmentsAndAreas();
+                saveData();
+                showToast(`Added department ${val}`);
+            }
+        }
+
+        function removeDepartment(dept) {
+            DEPARTMENTS = DEPARTMENTS.filter(d => d !== dept);
+            if (selectedDepartment === dept) selectedDepartment = null;
+            renderDepartmentSelector();
+            populateAdminDeptFilter();
+            renderManageDepartmentsAndAreas();
+            saveData();
+        }
+
+        function handleAddWorkArea(e) {
+            e.preventDefault();
+            const input = document.getElementById('newWorkAreaInput');
+            const val = (input?.value || '').trim();
+            if (!val) return;
+            if (!WORK_AREAS.some(a => a.toLowerCase() === val.toLowerCase())) {
+                WORK_AREAS.push(val);
+                input.value = '';
+                renderWorkAreaSelector();
+                renderManageDepartmentsAndAreas();
+                saveData();
+                showToast(`Added work area ${val}`);
+            }
+        }
+
+        function removeWorkArea(area) {
+            WORK_AREAS = WORK_AREAS.filter(a => a !== area);
+            if (selectedWorkArea === area) selectedWorkArea = null;
+            renderWorkAreaSelector();
+            renderManageDepartmentsAndAreas();
+            saveData();
+        }
+
+        function renderCategoryFilterBar() {
+            const bar = document.getElementById('categoryFilterBar');
+            if (!bar) return;
+            const pills = [{ key: 'ALL', label: `${I18N[currentLang].allCategoriesOption} (${instruments.length})` }].concat(CATEGORIES.map(c => ({ key: c, label: c })));
+            bar.innerHTML = pills.map(p => `<button type="button" onclick="selectCategory('${p.key.replace(/'/g, "\\'")}')" class="ltr-token shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap ${activeCategory === p.key ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}">${p.label}</button>`).join('');
+        }
+
+        function selectCategory(cat) { activeCategory = cat; renderCategoryFilterBar(); renderInstrumentsGrid(); }
+
+        function renderInstrumentsGrid() {
+            const grid = document.getElementById('instrumentsGrid');
+            if (!grid) return;
+            const query = (document.getElementById('instrumentSearchInput')?.value || '').trim().toLowerCase();
+            const filtered = instruments.filter(i => (activeCategory === 'ALL' || i.category === activeCategory) && (!query || i.name.toLowerCase().includes(query) || i.category.toLowerCase().includes(query)) && (!showSelectedOnly || (counts[i.id] || 0) > 0));
+            if (filtered.length === 0) { grid.innerHTML = `<div class="col-span-full py-12 text-center text-slate-400 font-medium">${I18N[currentLang].noInstrumentsFound}</div>`; return; }
+            grid.innerHTML = filtered.map(inst => {
+                const qty = counts[inst.id] || 0;
+                const isSelected = qty > 0;
+                return `
+                    <div class="bg-white rounded-2xl p-4 border-2 transition-all flex items-center justify-between gap-3 ${isSelected ? 'border-teal-500 bg-teal-50/30 shadow-sm' : 'border-slate-200/80 hover:border-slate-300 shadow-sm'}">
+                        <div class="min-w-0 text-left"><h3 class="ltr-token font-bold text-slate-900 text-sm sm:text-base leading-snug break-words">${inst.name}</h3><span class="ltr-token inline-block mt-1.5 px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-600">${inst.category}</span></div>
+                        <div class="flex items-center gap-1 bg-slate-50 p-1 rounded-xl border border-slate-200/80 shrink-0" dir="ltr">
+                            <button type="button" onclick="changeQty('${inst.id}', -1)" class="w-9 h-9 rounded-lg flex items-center justify-center font-bold text-lg ${isSelected ? 'bg-white text-slate-700 hover:bg-red-50 hover:text-red-600 shadow-sm' : 'text-slate-300 cursor-not-allowed'}" ${isSelected ? '' : 'disabled'}>−</button>
+                            <input type="text" inputmode="numeric" value="${qty}" oninput="this.value = toEnglishDigits(this.value).replace(/[^0-9]/g, '')" onchange="setQty('${inst.id}', this.value)" class="num-en w-9 text-center font-extrabold text-sm sm:text-base bg-transparent focus:outline-none text-slate-900">
+                            <button type="button" onclick="changeQty('${inst.id}', 1)" class="w-9 h-9 rounded-lg bg-teal-600 hover:bg-teal-700 text-white flex items-center justify-center font-bold text-lg shadow-sm">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function changeQty(id, delta) { const next = Math.max(0, (counts[id] || 0) + delta); if (next === 0) delete counts[id]; else counts[id] = next; renderInstrumentsGrid(); updateSummaryBar(); }
+        function setQty(id, val) { const num = parseInt(toEnglishDigits(val).replace(/[^0-9]/g, ''), 10); if (isNaN(num) || num <= 0) delete counts[id]; else counts[id] = num; renderInstrumentsGrid(); updateSummaryBar(); }
+        function resetCounts() { counts = {}; renderInstrumentsGrid(); updateSummaryBar(); }
+
+        function updateSummaryBar() {
+            const entries = Object.entries(counts);
+            const totalPieces = entries.reduce((sum, [, qty]) => sum + qty, 0);
+            const deptEl = document.getElementById('summaryDeptLabel');
+            const typesEl = document.getElementById('summaryTypesCount');
+            const piecesEl = document.getElementById('summaryPiecesCount');
+            if (deptEl) deptEl.textContent = selectedDepartment || '—';
+            if (typesEl) typesEl.textContent = entries.length;
+            if (piecesEl) piecesEl.textContent = totalPieces;
+            const selBadge = document.getElementById('selectedOnlyBadge');
+            if (selBadge) selBadge.textContent = entries.length;
+            const isNonPouching = selectedWorkArea === 'Dispensing' || selectedWorkArea === 'Receiving';
+            const btnSubmit = document.getElementById('btnSubmitBatch');
+            const btnReset = document.getElementById('btnResetCounts');
+            if (btnSubmit) btnSubmit.disabled = !(selectedDepartment && selectedWorkArea && (isNonPouching || totalPieces > 0));
+            if (btnReset) btnReset.disabled = totalPieces === 0;
+        }
+
+        function submitBatch() {
+            if (!selectedDepartment) { showToast(I18N[currentLang].deptRequiredMsg); return; }
+            if (!selectedWorkArea) { showToast(I18N[currentLang].workAreaRequiredMsg); return; }
+            const entries = Object.entries(counts);
+            if (selectedWorkArea === 'Pouching' && entries.length === 0) return;
+            const totalPieces = selectedWorkArea === 'Pouching' ? entries.reduce((sum, [, qty]) => sum + qty, 0) : 0;
+            document.getElementById('confirmReqDept').textContent = selectedDepartment;
+            document.getElementById('confirmReqWorkArea').textContent = selectedWorkArea;
+            document.getElementById('confirmReqTotal').textContent = `${totalPieces} ${I18N[currentLang].pcsUnit}`;
+            document.getElementById('confirmSubmitModal').classList.remove('hidden');
+        }
+
+        function cancelSubmitBatch() { closeModal('confirmSubmitModal'); }
+
+        function confirmSubmitBatch() {
+            closeModal('confirmSubmitModal');
+            const entries = Object.entries(counts);
+            const now = new Date();
+            const displayName = currentUser ? (currentLang === 'ar' ? (currentUser.displayNameAr || currentUser.username) : (currentUser.displayName || currentUser.username)) : '';
+            const staffName = currentUser ? `${displayName} / ${currentUser.username}` : I18N[currentLang].unspecified;
+            const items = selectedWorkArea === 'Pouching' ? entries.map(([id, qty]) => {
+                const inst = instruments.find(i => i.id === id) || { name: 'Instrument', category: 'General' };
+                return { name: inst.name, category: inst.category, qty };
+            }) : [];
+            const totalPieces = items.reduce((s, item) => s + item.qty, 0);
+            const newBatch = {
+                id: generateUniqueRequestId(),
+                department: selectedDepartment,
+                workArea: selectedWorkArea,
+                staffName,
+                employeeId: currentUser ? currentUser.username : '',
+                dateStr: now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+                isoDate: now.toISOString().slice(0, 10),
+                timeStr: now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+                totalPieces,
+                status: 'received',
+                items
+            };
+            batches.unshift(newBatch);
+            saveData();
+            resetCounts();
+            renderUserMyRequests();
+            document.getElementById('successReqDept').textContent = newBatch.department;
+            document.getElementById('successReqWorkArea').textContent = newBatch.workArea;
+            document.getElementById('successReqTotal').textContent = `${newBatch.totalPieces} ${I18N[currentLang].pcsUnit}`;
+            document.getElementById('submitSuccessModal').classList.remove('hidden');
+        }
+
+        function populateAdminDeptFilter() {
+            const select = document.getElementById('adminDeptFilter');
+            if (!select) return;
+            const currentVal = select.value || 'ALL';
+            select.innerHTML = `<option value="ALL">${I18N[currentLang].allDepartments}</option>` + DEPARTMENTS.map(d => `<option value="${d}">${d}</option>`).join('');
+            select.value = DEPARTMENTS.includes(currentVal) ? currentVal : 'ALL';
+        }
+
+        function populateNewInstCategorySelect() {
+            const select = document.getElementById('newInstCategory');
+            if (!select) return;
+            select.innerHTML = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+        }
+
+        function handleAddCategory(e) {
+            e.preventDefault();
+            const catName = document.getElementById('newCategoryName').value.trim();
+            if (!catName) return;
+            if (CATEGORIES.some(c => c.toLowerCase() === catName.toLowerCase())) { showToast(I18N[currentLang].toastCategoryExists); return; }
+            pendingAddAction = { type: 'category', name: catName };
+            document.getElementById('confirmAddTitle').textContent = I18N[currentLang].confirmAddCategoryTitle;
+            document.getElementById('confirmAddDesc').textContent = I18N[currentLang].confirmAddCategoryDesc;
+            document.getElementById('confirmAddDetails').innerHTML = `<div class="flex justify-between"><span>${I18N[currentLang].labelCategory}:</span><span class="font-bold text-teal-700">${catName}</span></div>`;
+            document.getElementById('confirmAddModal').classList.remove('hidden');
+        }
+
+        function renderAdminDashboard() { renderAdminTable(); renderEmployeeProductivity(); }
+
+        function renderAdminTable() {
+            const body = document.getElementById('adminRecordsBody'), emptyState = document.getElementById('adminEmptyState');
+            if (!body || !emptyState) return;
+            const search = (document.getElementById('adminSearchInput')?.value || '').trim().toLowerCase();
+            const deptFilter = document.getElementById('adminDeptFilter')?.value || 'ALL';
+            const dict = I18N[currentLang];
+            const filtered = batches.filter(b => (deptFilter === 'ALL' || b.department === deptFilter) && (!search || b.id.toLowerCase().includes(search) || (b.staffName || '').toLowerCase().includes(search)));
+            if (filtered.length === 0) { body.innerHTML = ''; emptyState.classList.remove('hidden'); return; }
+            emptyState.classList.add('hidden');
+            body.innerHTML = filtered.map(b => `
+                <tr class="hover:bg-slate-50/70 transition">
+                    <td class="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap num-en">${b.id}</td>
+                    <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap num-en">${b.dateStr} <span class="text-xs text-slate-400 ml-1">${b.timeStr}</span></td>
+                    <td class="py-3.5 px-4 whitespace-nowrap"><span class="ltr-token px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 font-bold text-xs">${b.department || 'N/A'}</span>${b.workArea ? `<span class="ltr-token px-2 py-1 rounded-lg bg-slate-800 text-white font-bold text-[11px] ms-1">${b.workArea}</span>` : ''}</td>
+                    <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">${b.staffName || dict.unspecified}</td>
+                    <td class="py-3.5 px-4 font-extrabold text-slate-900 whitespace-nowrap num-en">${b.totalPieces} ${dict.pcsUnit}</td>
+                    <td class="py-3.5 px-4 text-end whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1.5">
+                            <button onclick="viewBatchDetails('${b.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-teal-600 hover:text-white text-slate-700 text-xs font-semibold transition">${dict.btnViewDetails}</button>
+                            <button type="button" onclick="requestDeleteBatch('${b.id}')" class="px-2 py-1.5 rounded-lg bg-red-50 hover:bg-red-600 hover:text-white text-red-600 text-xs font-bold transition" title="${dict.deleteConfirmBtn}">✕</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function requestDeleteBatch(id) {
+            pendingDeleteBatchId = id;
+            const label = document.getElementById('deleteBatchIdLabel');
+            if (label) label.textContent = id;
+            document.getElementById('confirmDeleteBatchModal')?.classList.remove('hidden');
+        }
+
+        function cancelDeleteBatch() {
+            pendingDeleteBatchId = null;
+            closeModal('confirmDeleteBatchModal');
+        }
+
+        function confirmDeleteBatch() {
+            if (!pendingDeleteBatchId) return;
+            batches = batches.filter(b => b.id !== pendingDeleteBatchId);
+            saveData();
+            cancelDeleteBatch();
+            renderAdminDashboard();
+            renderUserMyRequests();
+            showToast(I18N[currentLang].toastBatchRemoved);
+        }
+
+        function renderManageUsers() {
+            const countEl = document.getElementById('manageUsersCount'), listEl = document.getElementById('manageUsersList');
+            if (!countEl || !listEl) return;
+            const dict = I18N[currentLang];
+            countEl.textContent = USERS_DB.length;
+            listEl.innerHTML = USERS_DB.map(u => {
+                const name = currentLang === 'ar' ? (u.displayNameAr || u.displayName) : u.displayName;
+                const canDelete = !(currentUser && currentUser.username === u.employeeId);
+                return `
+                    <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 gap-2">
+                        <div class="min-w-0"><p class="font-bold text-slate-900 text-sm truncate">${name}</p><p class="text-xs text-slate-500 ltr-token mt-0.5">${u.employeeId} • PW: ${u.password}</p></div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="openEditUserModal('${u.employeeId}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold">${dict.btnEdit}</button>
+                            ${canDelete ? `<button type="button" onclick="requestDeleteUser('${u.employeeId}')" class="text-slate-400 hover:text-red-600 p-1.5 rounded-lg">✕</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openEditUserModal(empId) {
+            const u = USERS_DB.find(x => x.employeeId === empId);
+            if (!u) return;
+            document.getElementById('editUserEmpId').value = u.employeeId;
+            document.getElementById('editUserEmpIdDisplay').value = u.employeeId;
+            document.getElementById('editUserName').value = currentLang === 'ar' ? (u.displayNameAr || u.displayName) : u.displayName;
+            document.getElementById('editUserPassword').value = u.password;
+            document.getElementById('editUserRole').value = u.role;
+            document.getElementById('editUserModal').classList.remove('hidden');
+        }
+
+        function handleSaveUserEdit(e) {
+            e.preventDefault();
+            const empId = document.getElementById('editUserEmpId').value;
+            const u = USERS_DB.find(x => x.employeeId === empId);
+            if (!u) return;
+            const name = document.getElementById('editUserName').value.trim();
+            u.displayName = name; u.displayNameAr = name;
+            u.password = document.getElementById('editUserPassword').value;
+            u.role = document.getElementById('editUserRole').value;
+            saveData(); closeModal('editUserModal'); renderManageUsers();
+            showToast(I18N[currentLang].toastUserUpdated(empId));
+        }
+
+        function requestDeleteUser(empId) { pendingDeleteUserId = empId; document.getElementById('deleteUserLabel').textContent = empId; document.getElementById('confirmDeleteUserModal').classList.remove('hidden'); }
+        function cancelDeleteUser() { pendingDeleteUserId = null; closeModal('confirmDeleteUserModal'); }
+        function confirmDeleteUser() { USERS_DB = USERS_DB.filter(u => u.employeeId !== pendingDeleteUserId); saveData(); cancelDeleteUser(); renderManageUsers(); showToast(I18N[currentLang].toastUserRemoved); }
+
+        function handleAddUser(e) {
+            e.preventDefault();
+            const empId = document.getElementById('newUserEmpId').value.trim();
+            const fullName = document.getElementById('newUserName').value.trim();
+            const password = document.getElementById('newUserPassword').value;
+            const role = document.getElementById('newUserRole').value;
+            if (USERS_DB.some(u => u.employeeId.toLowerCase() === empId.toLowerCase())) { showToast(I18N[currentLang].toastUserExists); return; }
+            USERS_DB.push({ employeeId: empId, password, role, displayName: fullName, displayNameAr: fullName });
+            saveData(); e.target.reset(); renderManageUsers();
+            document.getElementById('addedUserNameLabel').textContent = fullName;
+            document.getElementById('addedUserIdLabel').textContent = empId;
+            document.getElementById('addedUserRoleLabel').textContent = role;
+            document.getElementById('userAddedSuccessModal').classList.remove('hidden');
+        }
+
+        function viewBatchDetails(id) {
+            const b = batches.find(x => x.id === id);
+            if (!b) return;
+            const dict = I18N[currentLang];
+            document.getElementById('modalBatchTitle').textContent = b.id;
+            document.getElementById('modalBatchMeta').textContent = `${b.department} • ${b.dateStr} ${b.timeStr} • ${b.staffName || dict.unspecified}`;
+            document.getElementById('modalBatchTotal').textContent = `${b.totalPieces} ${dict.pcsUnit}`;
+            document.getElementById('modalBatchItems').innerHTML = (b.items || []).map(item => `<div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100"><div><p class="font-bold text-slate-900 text-sm">${item.name}</p><p class="text-[11px] text-slate-500">${item.category}</p></div><span class="num-en px-3 py-1 rounded-lg bg-teal-100 text-teal-800 font-extrabold text-sm">× ${item.qty}</span></div>`).join('');
+            document.getElementById('detailsModal').classList.remove('hidden');
+        }
+
+        function renderManageInstruments() {
+            const countEl = document.getElementById('manageInstCount');
+            const listEl = document.getElementById('manageInstrumentsList');
+            if (!countEl || !listEl) return;
+            const query = (document.getElementById('manageSearchInput')?.value || '').trim().toLowerCase();
+            const filtered = instruments.filter(i => !query || i.name.toLowerCase().includes(query) || i.category.toLowerCase().includes(query));
+            countEl.textContent = instruments.length;
+            listEl.innerHTML = filtered.map(inst => `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/70 gap-2">
+                    <div class="min-w-0 text-left"><p class="font-bold text-slate-900 text-sm truncate">${inst.name}</p><p class="text-[11px] text-slate-500 truncate">${inst.category}</p></div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="openEditInstrumentModal('${inst.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold">${I18N[currentLang].btnEdit}</button>
+                        <button type="button" onclick="requestDeleteInstrument('${inst.id}')" class="text-slate-400 hover:text-red-600 p-1.5 rounded-lg">✕</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openEditInstrumentModal(id) {
+            const inst = instruments.find(i => i.id === id);
+            if (!inst) return;
+            document.getElementById('editInstId').value = inst.id;
+            document.getElementById('editInstName').value = inst.name;
+            const select = document.getElementById('editInstCategory');
+            select.innerHTML = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+            select.value = inst.category;
+            document.getElementById('editInstrumentModal').classList.remove('hidden');
+        }
+
+        function handleSaveInstrumentEdit(e) {
+            e.preventDefault();
+            const inst = instruments.find(i => i.id === document.getElementById('editInstId').value);
+            if (!inst) return;
+            inst.name = document.getElementById('editInstName').value.trim();
+            inst.category = document.getElementById('editInstCategory').value;
+            sortInstrumentsAlphabetically(); saveData(); closeModal('editInstrumentModal'); renderManageInstruments(); renderInstrumentsGrid();
+        }
+
+        function requestDeleteInstrument(id) { pendingDeleteInstrumentId = id; document.getElementById('deleteInstNameLabel').textContent = id; document.getElementById('confirmDeleteInstModal').classList.remove('hidden'); }
+        function cancelDeleteInstrument() { pendingDeleteInstrumentId = null; closeModal('confirmDeleteInstModal'); }
+        function confirmDeleteInstrument() { instruments = instruments.filter(i => i.id !== pendingDeleteInstrumentId); saveData(); cancelDeleteInstrument(); renderManageInstruments(); renderInstrumentsGrid(); showToast(I18N[currentLang].toastToolRemoved); }
+
+        function handleAddInstrument(e) {
+            e.preventDefault();
+            const name = document.getElementById('newInstName').value.trim();
+            const category = document.getElementById('newInstCategory').value;
+            pendingAddAction = { type: 'instrument', name, category };
+            document.getElementById('confirmAddTitle').textContent = I18N[currentLang].confirmAddToolTitle;
+            document.getElementById('confirmAddDesc').textContent = I18N[currentLang].confirmAddToolDesc;
+            document.getElementById('confirmAddDetails').innerHTML = `<div class="flex justify-between"><span>${I18N[currentLang].labelInstrument}:</span><span class="font-bold">${name}</span></div>`;
+            document.getElementById('confirmAddModal').classList.remove('hidden');
+        }
+
+        function cancelAddAction() { pendingAddAction = null; closeModal('confirmAddModal'); }
+        function confirmAddAction() {
+            if (!pendingAddAction) return;
+            if (pendingAddAction.type === 'category') {
+                CATEGORIES.push(pendingAddAction.name); saveData(); document.getElementById('newCategoryName').value = '';
+                populateNewInstCategorySelect(); renderCategoryFilterBar(); showToast(I18N[currentLang].toastCategoryAdded(pendingAddAction.name));
+            } else {
+                instruments.push({ id: 'inst_' + Date.now(), name: pendingAddAction.name, category: pendingAddAction.category });
+                sortInstrumentsAlphabetically(); saveData(); document.getElementById('newInstName').value = '';
+                renderCategoryFilterBar(); renderManageInstruments(); renderInstrumentsGrid(); showToast(I18N[currentLang].toastToolAdded(pendingAddAction.name));
+            }
+            cancelAddAction();
+        }
+
+        function openBulkImportModal() {
+            const select = document.getElementById('bulkImportDefaultCategory');
+            if (select) {
+                select.innerHTML = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+            }
+            const textarea = document.getElementById('bulkImportTextarea');
+            if (textarea) {
+                textarea.value = '';
+                textarea.oninput = updateBulkImportPreviewCount;
+            }
+            updateBulkImportPreviewCount();
+            document.getElementById('bulkImportModal').classList.remove('hidden');
+        }
+
+        function updateBulkImportPreviewCount() {
+            const raw = document.getElementById('bulkImportTextarea')?.value || '';
+            const count = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).length;
+            const badge = document.getElementById('bulkImportPreviewCount');
+            if (badge) badge.textContent = `${count} lines`;
+        }
+
+        function handleBulkImportInstruments(e) {
+            e.preventDefault();
+            const defaultCat = document.getElementById('bulkImportDefaultCategory').value || CATEGORIES[0] || 'Basic & Specialty Kits';
+            const skipDuplicates = document.getElementById('bulkSkipDuplicates').checked;
+            const rawText = document.getElementById('bulkImportTextarea').value || '';
+
+            const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            if (lines.length === 0) return;
+
+            const existingNames = new Set(instruments.map(i => i.name.trim().toLowerCase()));
+            let addedCount = 0;
+
+            lines.forEach((line, idx) => {
+                const parts = line.split('|');
+                const name = (parts[0] || '').trim();
+                if (!name) return;
+
+                let category = (parts[1] || '').trim() || defaultCat;
+                if (!CATEGORIES.some(c => c.toLowerCase() === category.toLowerCase())) {
+                    CATEGORIES.push(category);
+                } else {
+                    const matchedCat = CATEGORIES.find(c => c.toLowerCase() === category.toLowerCase());
+                    if (matchedCat) category = matchedCat;
+                }
+
+                const key = name.toLowerCase();
+                if (skipDuplicates && existingNames.has(key)) return;
+
+                instruments.push({
+                    id: `inst_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+                    name,
+                    category
+                });
+                existingNames.add(key);
+                addedCount++;
+            });
+
+            if (addedCount === 0) {
+                showToast('No new instruments to import');
+                return;
+            }
+
+            sortInstrumentsAlphabetically();
+            populateNewInstCategorySelect();
+            populateAdminDeptFilter();
+            renderCategoryFilterBar();
+            renderManageInstruments();
+            renderInstrumentsGrid();
+            saveData();
+
+            closeModal('bulkImportModal');
+            showToast(`Imported ${addedCount} instruments`);
+        }
+        function toggleProductivityDates() { document.getElementById('prodDatesWrapper')?.classList.toggle('hidden'); updateProdDatesToggleLabel(); }
+        function showAllProductivityDates() { document.getElementById('prodDateFrom').value = ''; document.getElementById('prodDateTo').value = ''; renderEmployeeProductivity(); }
+        function setProdWorkAreaFilter(area) { prodWorkAreaFilter = area; renderEmployeeProductivity(); }
+
+        function renderEmployeeProductivity() {
+            const listEl = document.getElementById('employeeProductivityList'), promptEl = document.getElementById('productivityPromptState'), emptyEl = document.getElementById('productivityEmptyState');
+            if (!listEl || !promptEl || !emptyEl) return;
+            const query = (document.getElementById('prodSearchInput')?.value || '').trim().toLowerCase();
+            const fromDate = document.getElementById('prodDateFrom')?.value || '';
+            const toDate = document.getElementById('prodDateTo')?.value || '';
+            const filtered = batches.filter(b => {
+                const matchesArea = prodWorkAreaFilter === 'ALL' || b.workArea === prodWorkAreaFilter;
+                const matchesQuery = !query || (b.staffName || '').toLowerCase().includes(query) || (b.employeeId || '').toLowerCase().includes(query);
+                const iso = b.isoDate || '';
+                const matchesFrom = !fromDate || (iso && iso >= fromDate);
+                const matchesTo = !toDate || (iso && iso <= toDate);
+                return matchesArea && matchesQuery && matchesFrom && matchesTo;
+            });
+            const countEl = document.getElementById('prodRequestsCount');
+            if (countEl) countEl.textContent = filtered.length;
+            if (!query && prodWorkAreaFilter === 'ALL' && !fromDate && !toDate) { listEl.innerHTML = ''; emptyEl.classList.add('hidden'); promptEl.classList.remove('hidden'); return; }
+            promptEl.classList.add('hidden');
+            if (filtered.length === 0) { listEl.innerHTML = ''; emptyEl.classList.remove('hidden'); return; }
+            emptyEl.classList.add('hidden');
+            listEl.innerHTML = filtered.map(b => `<div class="bg-white rounded-2xl border border-slate-200/80 p-4 flex justify-between items-center"><div><p class="font-bold text-slate-900">${b.staffName || I18N[currentLang].unspecified}</p><p class="text-xs text-slate-500 num-en">${b.id} • ${b.department} • ${b.dateStr}</p></div><span class="num-en font-extrabold text-teal-700">${b.totalPieces} ${I18N[currentLang].pcsUnit}</span></div>`).join('');
+        }
+
+        function exportProductivityExcel() {
+            const query = (document.getElementById('prodSearchInput')?.value || '').trim().toLowerCase();
+            const fromDate = document.getElementById('prodDateFrom')?.value || '';
+            const toDate = document.getElementById('prodDateTo')?.value || '';
+
+            const filtered = batches.filter(b => {
+                const matchesArea = prodWorkAreaFilter === 'ALL' || b.workArea === prodWorkAreaFilter;
+                const matchesQuery = !query || (b.staffName || '').toLowerCase().includes(query) || (b.employeeId || '').toLowerCase().includes(query);
+                const iso = b.isoDate || '';
+                const matchesFrom = !fromDate || (iso && iso >= fromDate);
+                const matchesTo = !toDate || (iso && iso <= toDate);
+                return matchesArea && matchesQuery && matchesFrom && matchesTo;
+            });
+
+            if (filtered.length === 0) {
+                showToast(I18N[currentLang].toastNoDataExport);
+                return;
+            }
+
+            const escapeCsv = (val) => {
+                const s = String(val ?? '');
+                if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+                return s;
+            };
+
+            const headers = ['Request ID', 'Date', 'Time', 'Department', 'Work Area', 'Employee ID', 'Staff Name', 'Total Pieces'];
+            const rows = filtered.map(b => [
+                escapeCsv(b.id),
+                escapeCsv(b.dateStr),
+                escapeCsv(b.timeStr || ''),
+                escapeCsv(b.department || ''),
+                escapeCsv(b.workArea || ''),
+                escapeCsv(b.employeeId || ''),
+                escapeCsv(b.staffName || ''),
+                escapeCsv(b.totalPieces ?? 0)
+            ].join(','));
+
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateStamp = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `employee_productivity_${dateStamp}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast(I18N[currentLang].toastExcelExported);
+        }
+
+        function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
+        let toastTimer;
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            const msgEl = document.getElementById('toastMessage');
+            if (!t || !msgEl) return;
+            msgEl.textContent = msg;
+            t.classList.remove('hidden'); clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.add('hidden'), 3000);
+        }
+    </script>
+
+    <!-- ========================================== -->
+    <!-- Firebase Firestore Cloud Sync Integration    -->
+    <!-- ========================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDHJzjlJ6A0SF5RtYWuVaxclcEPHuGPc9U",
+            authDomain: "dental-st.firebaseapp.com",
+            projectId: "dental-st",
+            storageBucket: "dental-st.firebasestorage.app",
+            messagingSenderId: "248226913771",
+            appId: "1:248226913771:web:dca1db49064af7da7ccdae"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const stateRef = doc(db, 'artifacts', 'dental-sterilization-portal', 'public', 'data', 'portal_state', 'main');
+
+        let currentUid = null;
+        let isApplyingRemote = false;
+
+        function setCloudSyncStatus(state, label) {
+            const badge = document.getElementById('cloudSyncBadge');
+            const dot = document.getElementById('cloudSyncDot');
+            const text = document.getElementById('cloudSyncText');
+
+            const loginBadge = document.getElementById('loginCloudSyncBadge');
+            const loginDot = document.getElementById('loginCloudSyncDot');
+            const loginText = document.getElementById('loginCloudSyncText');
+
+            if (badge && dot && text) {
+                text.textContent = label;
+                if (state === 'online') {
+                    badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-teal-50 border border-teal-200 text-[11px] font-bold text-teal-700 whitespace-nowrap';
+                    dot.className = 'w-2 h-2 rounded-full bg-teal-500';
+                } else if (state === 'error') {
+                    badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-red-50 border border-red-200 text-[11px] font-bold text-red-700 whitespace-nowrap';
+                    dot.className = 'w-2 h-2 rounded-full bg-red-500';
+                } else {
+                    badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-600 whitespace-nowrap';
+                    dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                }
+            }
+
+            if (loginBadge && loginDot && loginText) {
+                loginText.textContent = label;
+                if (state === 'online') {
+                    loginBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-[11px] font-bold text-teal-700 mb-3';
+                    loginDot.className = 'w-2 h-2 rounded-full bg-teal-500';
+                } else if (state === 'error') {
+                    loginBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 border border-red-200 text-[11px] font-bold text-red-700 mb-3';
+                    loginDot.className = 'w-2 h-2 rounded-full bg-red-500';
+                } else {
+                    loginBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-600 mb-3';
+                    loginDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                }
+            }
+        }
+
+        window.__pushPortalStateToFirestore = async function () {
+            if (!currentUid || isApplyingRemote) return;
+            try {
+                await setDoc(stateRef, {
+                    departments: DEPARTMENTS,
+                    workAreas: WORK_AREAS,
+                    instruments,
+                    categories: CATEGORIES,
+                    batches,
+                    users: USERS_DB,
+                    updatedAt: Date.now(),
+                    updatedBy: currentUid
+                }, { merge: true });
+                setCloudSyncStatus('online', 'Firebase');
+            } catch (err) {
+                console.error('Firestore write error:', err);
+                setCloudSyncStatus('error', err?.code || 'Write Error');
+                showToast(`Firestore: ${err?.code || 'Write failed'}`);
+            }
+        };
+
+        async function startCloudSync() {
+            setCloudSyncStatus('local', 'Connecting...');
+            try {
+                const cred = await signInAnonymously(auth);
+                currentUid = cred.user?.uid || null;
+                if (!currentUid) {
+                    setCloudSyncStatus('error', 'Auth Error');
+                    return;
+                }
+                setCloudSyncStatus('online', 'Firebase');
+
+                onSnapshot(stateRef, (snap) => {
+                    isApplyingRemote = true;
+                    try {
+                        if (!snap.exists()) {
+                            console.warn('Firestore document does not exist yet; keeping local data intact.');
+                            setCloudSyncStatus('local', 'No Remote Doc');
+                        } else {
+                            const data = snap.data();
+                            DEPARTMENTS = Array.isArray(data.departments) ? data.departments : [];
+                            WORK_AREAS = Array.isArray(data.workAreas) ? data.workAreas : [];
+
+                            instruments = Array.isArray(data.instruments) ? data.instruments : [];
+                            sortInstrumentsAlphabetically();
+                            localStorage.setItem(STORAGE_KEYS.instruments, JSON.stringify(instruments));
+
+                            CATEGORIES = Array.isArray(data.categories) ? data.categories : [];
+                            localStorage.setItem(STORAGE_KEYS.categories, JSON.stringify(CATEGORIES));
+
+                            batches = Array.isArray(data.batches) ? data.batches : [];
+                            localStorage.setItem(STORAGE_KEYS.batches, JSON.stringify(batches));
+
+                            USERS_DB = Array.isArray(data.users) ? data.users : [];
+                            localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(USERS_DB));
+                            setCloudSyncStatus('online', 'Firebase');
+                        }
+                        renderDepartmentSelector();
+                        populateAdminDeptFilter();
+                        populateNewInstCategorySelect();
+                        renderCategoryFilterBar();
+
+                        const activeEl = document.activeElement;
+                        const isEditingGrid = activeEl && (
+                            activeEl.id === 'instrumentSearchInput' ||
+                            (activeEl.tagName === 'INPUT' && activeEl.closest('#instrumentsGrid'))
+                        );
+                        if (!isEditingGrid) {
+                            renderInstrumentsGrid();
+                        }
+
+                        renderUserMyRequests();
+                        renderAdminDashboard();
+                        renderManageInstruments();
+                        renderManageDepartmentsAndAreas();
+                        renderManageUsers();
+                    } finally {
+                        isApplyingRemote = false;
+                    }
+                }, (err) => {
+                    console.error('Firestore snapshot error:', err);
+                    setCloudSyncStatus('error', err?.code || 'Sync Error');
+                });
+            } catch (err) {
+                console.error('Firebase auth/init error:', err);
+                setCloudSyncStatus('error', err?.code || 'Auth Error');
+            }
+        }
+
+        startCloudSync();
+    </script>
+</body>
+</html>
